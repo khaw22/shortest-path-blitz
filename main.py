@@ -40,19 +40,29 @@ DIAL_MAX_WEIGHT = 64
 
 
 def _case_paths():
-    """Locate the single /input/<id>.in case and its /output twin."""
+    """Locate the single <id>.in case and its <id>.out twin.
+
+    Grading mounts the case at /input/<id>.in and expects
+    /output/<id>.out; the kit's local grader instead passes the two
+    directories as MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR, so those
+    are honoured when set, with /input and /output as the fallback.
+    MAKEFUN_INPUT_PATH / MAKEFUN_OUTPUT_PATH name the files directly
+    (local-test hooks).
+    """
     inp = os.environ.get("MAKEFUN_INPUT_PATH")
     outp = os.environ.get("MAKEFUN_OUTPUT_PATH")
     if inp is not None and outp is not None:
         return inp, outp
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     name = None
-    for entry in os.listdir("/input"):
+    for entry in os.listdir(in_dir):
         if entry.endswith(".in"):
             name = entry
             break
     if name is None:
-        raise FileNotFoundError("no .in case file in /input")
-    return "/input/" + name, "/output/" + name[:-3] + ".out"
+        raise FileNotFoundError("no .in case file in " + in_dir)
+    return in_dir + "/" + name, out_dir + "/" + name[:-3] + ".out"
 
 
 def _dijkstra_heap(adj, dist, touched, src, targets, remaining):
